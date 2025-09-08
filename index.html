@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Hranice Evropy — testovací hra</title>
+<style>
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial;max-width:800px;margin:24px auto;padding:16px}
+h1{font-size:1.6rem;margin-bottom:6px}
+.card{border:1px solid #e0e0e0;border-radius:10px;padding:16px;margin:16px 0;box-shadow:0 6px 18px rgba(0,0,0,0.05)}
+.question{margin-bottom:12px;font-weight:bold}
+#answer{padding:8px;width:100%;max-width:400px;border-radius:6px;border:1px solid #ccc}
+#answer.correct{border-color:green;background:#eaffea}
+#answer.wrong{border-color:red;background:#ffeaea}
+#nextBtn,#restartBtn{margin-top:12px;padding:8px 14px;border:none;border-radius:6px;cursor:pointer}
+#nextBtn{background:#0b74ff;color:white}
+#restartBtn{background:#444;color:white;display:none}
+#result{margin-top:16px;font-weight:bold}
+</style>
+</head>
+<body>
+<h1>Hranice Evropy — testovací hra</h1>
+
+<div class="card">
+  <div class="question">Napiš libovolnou hranici Evropy:</div>
+  <input type="text" id="answer" placeholder="Zadej odpověď..." />
+  <button id="nextBtn">Potvrdit odpověď</button>
+  <button id="restartBtn">Opakovat test</button>
+  <div id="result"></div>
+</div>
+
+<script>
+const allBorders = [
+  'Pohoří Ural',
+  'Kaspické moře',
+  'Azovské moře',
+  'Černé moře',
+  'Bospor',
+  'Dardanely',
+  'Egejské moře'
+];
+
+// seznam hranic, které ještě nebyly zadány správně
+let remainingBorders = [];
+let attempts = 0;
+let score = 0;
+
+function normalize(str){
+  return str.normalize('NFD').replace(/[\u0300-\u036f]/g, "").toLowerCase();
+}
+
+function startTest(){
+  remainingBorders = [...allBorders]; // reset seznamu
+  attempts = 0;
+  score = 0;
+  document.getElementById('answer').style.display = 'inline-block';
+  document.getElementById('nextBtn').style.display = 'inline-block';
+  document.getElementById('restartBtn').style.display = 'none';
+  document.getElementById('answer').value = '';
+  document.getElementById('answer').className = '';
+  document.querySelector('.question').textContent = 'Napiš libovolnou hranici Evropy:';
+  document.getElementById('result').textContent = '';
+  document.getElementById('answer').focus();
+}
+
+function submitAnswer(){
+  const input = document.getElementById('answer');
+  const val = input.value.trim();
+  if(val === '') return;
+
+  attempts++;
+
+  const index = remainingBorders.findIndex(b => normalize(b) === normalize(val));
+  if(index !== -1){
+    input.className = 'correct';
+    score++;
+    remainingBorders.splice(index,1); // odstraníme, aby se už nemohlo znovu počítat
+  } else {
+    input.className = 'wrong';
+  }
+
+  input.value = '';
+  input.focus();
+
+  // automatický konec po 7 odpovědích
+  if(attempts >= allBorders.length){
+    endTest();
+  }
+}
+
+function endTest(){
+  document.getElementById('answer').style.display = 'none';
+  document.getElementById('nextBtn').style.display = 'none';
+  document.getElementById('restartBtn').style.display = 'inline-block';
+  document.getElementById('result').textContent = 
+    'Test dokončen! Správně: ' + score + ' z ' + attempts;
+}
+
+document.getElementById('nextBtn').addEventListener('click', submitAnswer);
+document.getElementById('restartBtn').addEventListener('click', startTest);
+document.getElementById('answer').addEventListener('keyup', function(e){
+  if(e.key === 'Enter') submitAnswer();
+});
+
+startTest();
+</script>
+</body>
+</html>
